@@ -1707,12 +1707,28 @@ public class P6_2_PropagacionExcepciones {
 
 Excepción personalizada EdadInvalidaException.
 
-En este ejemplo se define una clase de excepción personalizada (en una clase interna), se lanza en un método y posteriormente se captura en el método `main`.
+En este ejemplo se define una clase de excepción personalizada como clase interna (anidada) de `ValidadorEdad`, se lanza en un método y posteriormente se captura en el método `main`.
+
+La clase interna se declara `static` porque se usa desde métodos estáticos (`validarEdad` y `main`): una clase interna no estática solo se puede crear a partir de un objeto de la clase que la contiene. Desde otra clase se usaría como `ValidadorEdad.EdadInvalidaException`.
 
 ```java
 import java.util.Scanner;
 
 public class ValidadorEdad {
+
+    // Clase interna (anidada): static para poder crearla desde métodos estáticos
+    static class EdadInvalidaException extends Exception {
+        // Constructor por defecto
+        public EdadInvalidaException() {
+            super("Edad inválida");
+        }
+
+        // Constructor que recibe un mensaje personalizado
+        public EdadInvalidaException(String s) {
+            //Llamamos al constructor de la clase base Exception y pasamos el mensaje que recibimos
+            super(s);
+        }
+    }
 
     public static void validarEdad(int edad) throws EdadInvalidaException {
         // Validaciones específicas con mensajes personalizados
@@ -1727,32 +1743,20 @@ public class ValidadorEdad {
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        System.out.print("Dime una edad para validar: ");
-        int edadInput = sc.nextInt();
-            try {
-                System.out.println("Validando edad: " + edadInput);
-                validarEdad(edadInput);
-                //Si llegamos hasta aquí, la edad es válida
-                System.out.println("Edad válida. Acceso permitido.");
-            } catch (EdadInvalidaException e) {
-                // Capturamos y manejamos nuestra excepción personalizada
-                System.out.println("Excepción capturada: " + e.getMessage());
-            } catch (Exception e) {
-                // Capturamos cualquier otra excepción genérica
-                System.out.println("Error inesperado: " + e.getMessage());
-            }
+        try {
+            System.out.print("Dime una edad para validar: ");
+            int edadInput = Integer.parseInt(sc.nextLine());
+            System.out.println("Validando edad: " + edadInput);
+            validarEdad(edadInput);
+            //Si llegamos hasta aquí, la edad es válida
+            System.out.println("Edad válida. Acceso permitido.");
+        } catch (EdadInvalidaException e) {
+            // Capturamos y manejamos nuestra excepción personalizada
+            System.out.println("Excepción capturada: " + e.getMessage());
+        } catch (Exception e) {
+            // Capturamos cualquier otra excepción genérica (por ejemplo, si no se escribe un número)
+            System.out.println("Error inesperado: " + e.getMessage());
         }
-    }
-	//Clase interna, ni public, ni static, ni private
-    class EdadInvalidaException extends Exception {
-        // Constructor que recibe un mensaje personalizado
-        public EdadInvalidaException(String s) {
-            //Llamamos al constructor de la clase base Exception y pasamos el mensaje que recibimos
-            super(s);
-        }
-        // Constructor por defecto
-        public EdadInvalidaException() {
-            super("Edad inválida");
     }
 }
 ```
